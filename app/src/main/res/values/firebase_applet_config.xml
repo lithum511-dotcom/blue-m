@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<resources>
+    <string name="firestore_database_id" translatable="false">ai-studio-android-biuechat-c069b582-341b-4b97-b65c-1f4657735353</string>
+    <string name="recaptcha_site_key" translatable="false">6LeF1UouAAAAAFlmH8DuI_byZ0czoWG9PxDwnYet</string>
+</resources>

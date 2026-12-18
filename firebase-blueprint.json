@@ -1,0 +1,285 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user account profile, token wallet balance, and preferences.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID" },
+        "biueUid": { "type": "string", "description": "Auto-bot assigned BLUE-XXXXXX UID" },
+        "displayName": { "type": "string" },
+        "bio": { "type": "string" },
+        "avatarPreset": { "type": "string" },
+        "avatarPrivacy": { "type": "string", "enum": ["EVERYONE", "CONTACTS", "HIDDEN"] },
+        "tokenBalance": { "type": "integer" },
+        "banned": { "type": "boolean" },
+        "awayModeEnabled": { "type": "boolean" },
+        "awayMessage": { "type": "string" },
+        "ringtoneId": { "type": "string" },
+        "highQuality3D": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "biueUid", "displayName", "avatarPrivacy", "tokenBalance", "banned", "awayModeEnabled", "ringtoneId", "highQuality3D", "createdAt", "updatedAt"]
+    },
+    "UidDirectoryEntry": {
+      "title": "UidDirectoryEntry",
+      "description": "Public lookup record mapping BLUE-XXXXXX UID to ownerUserId without PII.",
+      "type": "object",
+      "properties": {
+        "biueUid": { "type": "string" },
+        "ownerUserId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "avatarPreset": { "type": "string" },
+        "avatarPrivacy": { "type": "string", "enum": ["EVERYONE", "CONTACTS", "HIDDEN"] },
+        "banned": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["biueUid", "ownerUserId", "displayName", "avatarPrivacy", "banned", "createdAt", "updatedAt"]
+    },
+    "ContactRecord": {
+      "title": "ContactRecord",
+      "description": "User's friend entry added by UID with custom alias, chat lock PIN, and wallpaper.",
+      "type": "object",
+      "properties": {
+        "contactUserId": { "type": "string" },
+        "contactBiueUid": { "type": "string" },
+        "displayName": { "type": "string" },
+        "customAlias": { "type": "string" },
+        "avatarPreset": { "type": "string" },
+        "chatLocked": { "type": "boolean" },
+        "chatPin": { "type": "string" },
+        "wallpaperId": { "type": "string" },
+        "muted": { "type": "boolean" },
+        "blocked": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["contactUserId", "contactBiueUid", "displayName", "customAlias", "chatLocked", "chatPin", "wallpaperId", "muted", "blocked", "createdAt", "updatedAt"]
+    },
+    "AuthLog": {
+      "title": "AuthLog",
+      "description": "Audit log of UID issuance, sign-in, and device revocation events.",
+      "type": "object",
+      "properties": {
+        "eventType": { "type": "string", "enum": ["UID_ISSUED", "LOGIN", "DEVICE_REVOKED"] },
+        "biueUid": { "type": "string" },
+        "deviceLabel": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["eventType", "biueUid", "deviceLabel", "createdAt"]
+    },
+    "TokenLinkProgress": {
+      "title": "TokenLinkProgress",
+      "description": "Tracks completion of the 3 rewarded links and claim cooldown.",
+      "type": "object",
+      "properties": {
+        "link1Done": { "type": "boolean" },
+        "link2Done": { "type": "boolean" },
+        "link3Done": { "type": "boolean" },
+        "devBypassUsed": { "type": "boolean" },
+        "claimCount": { "type": "integer" },
+        "lastClaimedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["link1Done", "link2Done", "link3Done", "devBypassUsed", "claimCount", "updatedAt"]
+    },
+    "TokenTransaction": {
+      "title": "TokenTransaction",
+      "description": "Token wallet credit and spend ledger entry.",
+      "type": "object",
+      "properties": {
+        "txType": { "type": "string", "enum": ["REWARD_CLAIM", "MESSAGE_SEND", "VOICE_NOTE", "CALL_START", "BONUS"] },
+        "amount": { "type": "integer" },
+        "description": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["txType", "amount", "description", "createdAt"]
+    },
+    "UserDevice": {
+      "title": "UserDevice",
+      "description": "Active or revoked linked device session.",
+      "type": "object",
+      "properties": {
+        "deviceName": { "type": "string" },
+        "platform": { "type": "string" },
+        "activeSession": { "type": "boolean" },
+        "lastActiveAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["deviceName", "platform", "activeSession", "lastActiveAt", "createdAt"]
+    },
+    "AutoReplyRule": {
+      "title": "AutoReplyRule",
+      "description": "Keyword-triggered auto-chat reply rule.",
+      "type": "object",
+      "properties": {
+        "keyword": { "type": "string" },
+        "replyText": { "type": "string" },
+        "enabled": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["keyword", "replyText", "enabled", "createdAt", "updatedAt"]
+    },
+    "BlockRecord": {
+      "title": "BlockRecord",
+      "description": "Blocked or banned UID entry for a user.",
+      "type": "object",
+      "properties": {
+        "blockedUserId": { "type": "string" },
+        "blockedBiueUid": { "type": "string" },
+        "reason": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["blockedUserId", "blockedBiueUid", "reason", "createdAt"]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "Direct 1-on-1 chat or group chat (max 500 members).",
+      "type": "object",
+      "properties": {
+        "convType": { "type": "string", "enum": ["direct", "group"] },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "memberUids": { "type": "array" },
+        "adminUids": { "type": "array" },
+        "adminsOnlyPost": { "type": "boolean" },
+        "lastMessagePreview": { "type": "string" },
+        "lastMessageSenderId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["convType", "title", "ownerId", "memberUids", "adminUids", "adminsOnlyPost", "lastMessagePreview", "lastMessageSenderId", "createdAt", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Message inside a direct or group conversation with denormalized memberUids.",
+      "type": "object",
+      "properties": {
+        "memberUids": { "type": "array" },
+        "senderId": { "type": "string" },
+        "senderBiueUid": { "type": "string" },
+        "senderName": { "type": "string" },
+        "msgType": { "type": "string", "enum": ["text", "voice", "call_voice", "call_video", "system"] },
+        "body": { "type": "string" },
+        "voiceDurationSec": { "type": "integer" },
+        "reactionEmoji": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["memberUids", "senderId", "senderBiueUid", "senderName", "msgType", "body", "voiceDurationSec", "reactionEmoji", "createdAt", "updatedAt"]
+    },
+    "Channel": {
+      "title": "Channel",
+      "description": "Broadcast channel with member count and admin posting.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "handle": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "memberUids": { "type": "array" },
+        "memberCount": { "type": "integer" },
+        "publicChannel": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "description", "handle", "ownerId", "memberUids", "memberCount", "publicChannel", "createdAt", "updatedAt"]
+    },
+    "ChannelPost": {
+      "title": "ChannelPost",
+      "description": "Broadcast post inside a channel.",
+      "type": "object",
+      "properties": {
+        "channelId": { "type": "string" },
+        "authorId": { "type": "string" },
+        "authorName": { "type": "string" },
+        "body": { "type": "string" },
+        "publicChannel": { "type": "boolean" },
+        "memberUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["channelId", "authorId", "authorName", "body", "publicChannel", "memberUids", "createdAt"]
+    },
+    "StatusStory": {
+      "title": "StatusStory",
+      "description": "24-hour ephemeral status with audience visibility controls.",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string" },
+        "authorBiueUid": { "type": "string" },
+        "authorName": { "type": "string" },
+        "caption": { "type": "string" },
+        "accentTheme": { "type": "string" },
+        "audienceMode": { "type": "string", "enum": ["ALL_FRIENDS", "SELECTED_FRIENDS"] },
+        "visibleToUids": { "type": "array" },
+        "viewCount": { "type": "integer" },
+        "expiresAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorId", "authorBiueUid", "authorName", "caption", "accentTheme", "audienceMode", "visibleToUids", "viewCount", "expiresAt", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profile, UID, wallet balance, and personal preferences"
+    },
+    "/uid_directory/{biueUid}": {
+      "schema": { "$ref": "#/entities/UidDirectoryEntry" },
+      "description": "Public UID directory for adding friends by BLUE-XXXXXX UID"
+    },
+    "/users/{userId}/contacts/{contactUid}": {
+      "schema": { "$ref": "#/entities/ContactRecord" },
+      "description": "User's friend list with custom aliases, chat lock PINs, and wallpapers"
+    },
+    "/users/{userId}/auth_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AuthLog" },
+      "description": "Auth and UID issuance audit trail"
+    },
+    "/users/{userId}/token_link_progress/{progressId}": {
+      "schema": { "$ref": "#/entities/TokenLinkProgress" },
+      "description": "Rewarded link completion progress"
+    },
+    "/users/{userId}/token_transactions/{txId}": {
+      "schema": { "$ref": "#/entities/TokenTransaction" },
+      "description": "Token wallet transactions"
+    },
+    "/users/{userId}/devices/{deviceId}": {
+      "schema": { "$ref": "#/entities/UserDevice" },
+      "description": "Linked device sessions"
+    },
+    "/users/{userId}/auto_reply_rules/{ruleId}": {
+      "schema": { "$ref": "#/entities/AutoReplyRule" },
+      "description": "Auto chat keyword reply rules"
+    },
+    "/users/{userId}/blocks/{blockedUserId}": {
+      "schema": { "$ref": "#/entities/BlockRecord" },
+      "description": "Blocked/banned UID records"
+    },
+    "/conversations/{convId}": {
+      "schema": { "$ref": "#/entities/Conversation" },
+      "description": "Direct 1-on-1 and group conversations (max 500 members)"
+    },
+    "/conversations/{convId}/messages/{msgId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Messages in conversations"
+    },
+    "/channels/{channelId}": {
+      "schema": { "$ref": "#/entities/Channel" },
+      "description": "Broadcast channels"
+    },
+    "/channels/{channelId}/posts/{postId}": {
+      "schema": { "$ref": "#/entities/ChannelPost" },
+      "description": "Channel broadcast posts"
+    },
+    "/statuses/{statusId}": {
+      "schema": { "$ref": "#/entities/StatusStory" },
+      "description": "24-hour ephemeral status stories"
+    }
+  }
+}

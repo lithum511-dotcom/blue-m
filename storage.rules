@@ -1,0 +1,57 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Default deny
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isImageUpload(maxBytes) {
+      return request.resource != null &&
+             request.resource.size <= maxBytes &&
+             request.resource.contentType.matches('image/.*');
+    }
+
+    function isAudioUpload(maxBytes) {
+      return request.resource != null &&
+             request.resource.size <= maxBytes &&
+             request.resource.contentType.matches('audio/.*');
+    }
+
+    // Profile avatars (max 5 MB image)
+    match /users/{userId}/avatars/{fileName} {
+      allow read: if isSignedIn();
+      allow write: if isOwner(userId) && isImageUpload(5 * 1024 * 1024);
+      allow delete: if isOwner(userId);
+    }
+
+    // Custom chat wallpapers (max 10 MB image)
+    match /users/{userId}/wallpapers/{fileName} {
+      allow read: if isOwner(userId);
+      allow write: if isOwner(userId) && isImageUpload(10 * 1024 * 1024);
+      allow delete: if isOwner(userId);
+    }
+
+    // Voice messages scoped to conversation (max 10 MB audio)
+    match /conversations/{convId}/voice/{fileName} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn() && isAudioUpload(10 * 1024 * 1024);
+      allow delete: if false;
+    }
+
+    // 24h status media uploads (max 10 MB image)
+    match /statuses/{userId}/{fileName} {
+      allow read: if isSignedIn();
+      allow write: if isOwner(userId) && isImageUpload(10 * 1024 * 1024);
+      allow delete: if isOwner(userId);
+    }
+  }
+}

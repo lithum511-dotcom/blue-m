@@ -1,0 +1,8 @@
+{
+  "name": "Remix Biue Chat",
+  "description": "Blue-accented mobile messaging app with 3D visual effects, UID contacts, token rewards, statuses, channels, groups, and Auto Bot.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
